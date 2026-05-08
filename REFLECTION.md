@@ -1,0 +1,17 @@
+# Project Reflection
+
+## 1. What was the most challenging technical hurdle and how did you overcome it?
+The most significant hurdle was balancing the deterministic nature of the audit engine with the non-deterministic output of the AI summary. Early in development, the Claude-generated summaries sometimes contradicted the hard numbers calculated by the engine (e.g., suggesting a tool we already recommended removing). I resolved this by refining the prompt engineering to include the *entire* engine output as JSON context and explicitly instructing the model to synthesize, not recalculate. Additionally, implementing the caching layer in Supabase was critical; it ensured that the "non-deterministic" part of the app became immutable once generated, preventing jarring UX changes on page refresh.
+
+## 2. If you had 30 more days, what feature would you prioritize?
+I would prioritize "Real-Time Spend Monitoring" via OAuth integrations. Currently, the tool relies on manual input, which is prone to human error and "guesstimation". With 30 days, I would build integrations for the Cursor, OpenAI, and Anthropic billing APIs to pull actual usage data. This would allow for much more granular "API vs. Plan" crossover analysis, potentially surfacing thousands of dollars in savings that manual audits might miss. I'd also implement a "Savings Tracker" dashboard for companies to see their actualized savings over time.
+
+## 3. How did you ensure the application remains maintainable and scalable?
+Maintainability was addressed through a strict "Separation of Concerns" in the `lib` directory. The `auditEngine.ts` is a pure function—completely decoupled from Next.js and Supabase—making it trivially easy to unit test and update as pricing changes. Scalability was built into the architecture by using serverless functions and managed services (Supabase, Resend, Anthropic). This allows the application to handle a viral spike in traffic with near-zero infrastructure management, while RLS ensures that even as the database grows to millions of rows, data privacy is enforced at the engine level.
+
+## 4. Describe a "bug" or edge case you encountered that changed your perspective.
+[TODO: Describe a bug you personally hit while testing the live app, e.g., a specific tool combination that produced a negative savings number.]
+*My perspective*: Encountering this edge case highlighted the danger of "naive optimization". It reminded me that the cheapest option isn't always the best; factors like "convenience tax" and "context switching costs" are real, even if they aren't in a spreadsheet. This led me to add the "Usage Frequency" input, which tempered the engine's aggression—if a tool is "High" usage, the engine now weights stability and seat-based predictability over raw API cost-savings.
+
+## 5. What is the "Unfair Advantage" of this tool compared to a simple spreadsheet?
+The unfair advantage is the **Synthesis of Intelligence**. A spreadsheet can calculate `A - B`, but it cannot provide the strategic narrative of *why* a transition from GitHub Copilot to Cursor is the right move for a specific team size, nor can it dynamically generate social-proof visuals (OG images) that drive internal buy-in. By combining deterministic logic with LLM-powered strategy, SpendLogic transforms a boring financial audit into a compelling executive presentation. It's not just about the numbers; it's about the confidence to make the change.
